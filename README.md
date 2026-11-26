@@ -19,6 +19,8 @@ Measured in the real project as a signed-in user, with row level security in
 force, on a synthetic volume of 15,000 users, 25,000 questions and 70,000
 answers. Median of 8 runs, development laptop.
 
+![Before and after: read latency as a signed-in user](images/before_after.png)
+
 | Screen                             | Before (ms) | After (ms) | Change     |
 | ---------------------------------- | ----------: | ---------: | ---------- |
 | Community feed                     |       45.65 |       0.46 | 99× faster |
@@ -32,66 +34,7 @@ new policies.
 
 ## The data model
 
-```mermaid
-erDiagram
-    profiles ||--o{ community_members : "joins"
-    communities ||--o{ community_members : "has"
-    communities ||--o{ forums : "contains"
-    forums ||--o{ questions : "contains"
-    communities ||--o{ questions : "denormalized"
-    profiles |o--o{ questions : "writes"
-    questions ||--o{ answers : "receives"
-    profiles |o--o{ answers : "writes"
-    answers ||--o{ answer_likes : "receives"
-    profiles ||--o{ answer_likes : "gives"
-    profiles ||--o{ user_blocks : "blocks"
-
-    profiles {
-        uuid id PK
-        text username UK
-        text display_name
-        text knowledge_area
-    }
-    communities {
-        uuid id PK
-        text slug UK
-        enum visibility "public or restricted"
-        int member_count
-    }
-    community_members {
-        uuid community_id PK,FK
-        uuid user_id PK,FK
-        enum role "member, moderator, admin"
-    }
-    forums {
-        uuid id PK
-        uuid community_id FK
-        text slug
-    }
-    questions {
-        uuid id PK
-        uuid forum_id FK
-        uuid community_id FK
-        uuid author_id FK "null after account deletion"
-        text[] tags "at most 5"
-        enum status
-        timestamptz last_activity_at
-    }
-    answers {
-        uuid id PK
-        uuid question_id FK
-        uuid community_id FK
-        uuid author_id FK
-    }
-    answer_likes {
-        uuid answer_id PK,FK
-        uuid user_id PK,FK
-    }
-    user_blocks {
-        uuid blocker_id PK,FK
-        uuid blocked_id PK,FK
-    }
-```
+![Core data model: 8 of the 20 tables](images/data_model.png)
 
 The real schema adds moderation (reports, sanctions, an audit log), comments,
 notifications and follows, a community notice board, images, usage quotas by
@@ -299,6 +242,7 @@ which is leakproof and can use an index.
 | `sql/05_benchmark.sql`         | Median timings as signed-in user and as owner, plans, visibility fingerprint |
 | `sql/06_compare.sql`           | Before/after table                                    |
 | `run.sh`                       | Runs everything in order                              |
+| `scripts/make_images.py`       | Builds the two images in `images/` (matplotlib)      |
 | `results/`                     | Output from my machine                                |
 
 ## In the real project
