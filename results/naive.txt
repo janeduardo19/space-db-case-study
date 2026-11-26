@@ -1,0 +1,24 @@
+
+Plan of the tag search as the signed-in user:
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=20 loops=1)
+   ->  Sort (actual rows=20 loops=1)
+         Sort Key: last_activity_at DESC
+         Sort Method: top-N heapsort  Memory: 30kB
+         ->  Seq Scan on questions (actual rows=856 loops=1)
+               Filter: (app.can_view_community(community_id) AND ((NOT app.has_blocked(author_id)) OR app.can_moderate_community(community_id)) AND (tags @> '{hplc}'::text[]))
+               Rows Removed by Filter: 24144
+(7 rows)
+
+
+Results for this run (milliseconds, median of 8):
+              screen               | signed_in_user | owner_no_rls 
+-----------------------------------+----------------+--------------
+ Community feed                    |          49.12 |         1.93
+ Community feed, page 100 (offset) |          50.30 |         2.62
+ Forum feed                        |           0.44 |         0.04
+ Search by tag                     |         441.09 |         4.22
+ Question: answers                 |           0.43 |         0.03
+(5 rows)
+

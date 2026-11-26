@@ -1,0 +1,31 @@
+
+Plan of the tag search as the signed-in user:
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=20 loops=1)
+   InitPlan 1 (returns $0)
+     ->  Result (actual rows=1 loops=1)
+   InitPlan 2 (returns $1)
+     ->  Result (actual rows=1 loops=1)
+   InitPlan 3 (returns $2)
+     ->  Result (actual rows=1 loops=1)
+   ->  Sort (actual rows=20 loops=1)
+         Sort Key: questions.last_activity_at DESC
+         Sort Method: top-N heapsort  Memory: 30kB
+         ->  Seq Scan on questions (actual rows=856 loops=1)
+               Filter: ((community_id <> ALL ($0)) AND ((author_id IS NULL) OR (author_id <> ALL ($1)) OR (community_id = ANY ($2))) AND (tags @> '{hplc}'::text[]))
+               Rows Removed by Filter: 24144
+(13 rows)
+
+
+Results for this run (milliseconds, median of 8):
+              screen               | signed_in_user | owner_no_rls 
+-----------------------------------+----------------+--------------
+ Community feed                    |           0.25 |         0.03
+ Community feed, page 100 (offset) |           3.34 |         1.59
+ Community feed, page 100 (cursor) |           0.45 |         0.37
+ Forum feed                        |           0.28 |         0.03
+ Search by tag                     |           9.90 |         3.19
+ Question: answers                 |           0.28 |         0.03
+(6 rows)
+

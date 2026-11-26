@@ -1,0 +1,18 @@
+Rows the signed-in user can see (must be identical):
+ table_name | before_rows | after_rows | same_rows 
+------------+-------------+------------+-----------
+ questions  |       22372 |      22372 | identical
+ answers    |       62666 |      62666 | identical
+(2 rows)
+
+Signed-in user, milliseconds (median of 8):
+              screen               | before_ms | after_ms |     change     
+-----------------------------------+-----------+----------+----------------
+ Community feed                    |     49.12 |     0.25 | 196x faster
+ Community feed, page 100 (offset) |     50.30 |     3.34 | 15x faster
+ Community feed, page 100 (cursor) |           |     0.45 | new
+ Forum feed                        |      0.44 |     0.28 | about the same
+ Search by tag                     |    441.09 |     9.90 | 45x faster
+ Question: answers                 |      0.43 |     0.28 | about the same
+(6 rows)
+
